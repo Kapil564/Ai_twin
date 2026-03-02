@@ -1,0 +1,35 @@
+# ── Core ──────────────────────────────────────────────────
+requests
+python-dotenv
+
+# ── Voice (Edge TTS — free, no API key) ───────────────────
+edge-tts
+
+# ── Brain (Ollama runs locally, just need requests) ────────
+# ollama itself is installed as an app from ollama.ai
+# no pip package needed
+
+# ── Face (LivePortrait dependencies) ──────────────────────
+torch
+torchvision
+torchaudio
+opencv-python
+numpy
+Pillow
+ffmpeg-python
+huggingface_hub
+omegaconf
+einops
+transformers
+safetensors
+gradio
+
+# ── UI ────────────────────────────────────────────────────
+gradio
+
+# ── Utilities ─────────────────────────────────────────────
+tqdm
+pyyaml
+scipy
+imageio
+imageio-ffmpeg

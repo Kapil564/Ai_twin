@@ -1,4 +1,5 @@
 import requests
+from config import OLLAMA_MODEL
 
 SYSTEM_PROMPT = """
 You are Kapil's AI twin. Respond EXACTLY like Kapil would.
@@ -33,7 +34,7 @@ def chat(user_input: str) -> str:
     response = requests.post(
         "http://localhost:11434/api/chat",
         json={
-            "model": "llama3.2",
+            "model": OLLAMA_MODEL,
             "messages": [{"role": "system", "content": SYSTEM_PROMPT}] + history,
             "stream": False
         }

@@ -3,27 +3,34 @@
 # ============================================================
 
 # ────────────────────────────────────────────────────────────
-# STEP 1 — PREREQUISITES (install these manually)
+# STEP 1 — PREREQUISITES
 # ────────────────────────────────────────────────────────────
 
 # 1a. Python 3.10+ — python.org
 # 1b. Git — git-scm.com
-# 1c. FFmpeg — ffmpeg.org → add to PATH
-#     Windows: download → extract → add bin folder to system PATH
-#     Test: ffmpeg -version
+# 1c. FFmpeg (Windows quick install via WinGet):
+winget install Gyan.FFmpeg
+
+#     Alternatively, download from ffmpeg.org and add the bin directory to system PATH.
+#     Verify installation:
+ffmpeg -version
+
 # 1d. Ollama — ollama.ai → download & install
-#     Then pull your model:
+#     Make sure the Ollama background service is active, then pull your model:
 ollama pull llama3.1
 
 # ────────────────────────────────────────────────────────────
-# STEP 2 — PROJECT SETUP
+# STEP 2 — PROJECT SETUP & VIRTUAL ENVIRONMENT
 # ────────────────────────────────────────────────────────────
 
-# Create project folder & virtual environment
-cd C:\Users\kapil\Desktop\projects\Ai twin
+# Navigate to project folder
+cd C:\Users\kapil\Desktop\projects\Ai twin\Ai twin
 
+# Create virtual environment if not already created
 python -m venv twin-env
-twin-env\Scripts\activate        # Windows
+
+# Activate virtual environment
+twin-env\Scripts\activate        # Windows PowerShell / CMD
 # source twin-env/bin/activate   # Mac/Linux
 
 # ────────────────────────────────────────────────────────────
@@ -32,27 +39,30 @@ twin-env\Scripts\activate        # Windows
 
 pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu118
 
-# Verify GPU works:
+# Verify GPU availability:
 python -c "import torch; print('CUDA:', torch.cuda.is_available())"
 # Should print: CUDA: True
 
 # ────────────────────────────────────────────────────────────
-# STEP 4 — INSTALL ALL PACKAGES
+# STEP 4 — INSTALL DEPENDENCIES
 # ────────────────────────────────────────────────────────────
 
 pip install -r requirements.txt
 
 # ────────────────────────────────────────────────────────────
-# STEP 5 — CLONE LIVEPORTRAIT
+# STEP 5 — CLONE & PREPARE LIVEPORTRAIT
 # ────────────────────────────────────────────────────────────
 
+# Clone upstream LivePortrait if not present:
 git clone https://github.com/KwaiVGI/LivePortrait liveportrait
+
+# Install LivePortrait requirements
 cd liveportrait
 pip install -r requirements.txt
 cd ..
 
 # ────────────────────────────────────────────────────────────
-# STEP 6 — DOWNLOAD LIVEPORTRAIT MODELS (~2GB)
+# STEP 6 — DOWNLOAD PRETRAINED WEIGHTS (~2GB)
 # ────────────────────────────────────────────────────────────
 
 cd liveportrait
@@ -60,106 +70,106 @@ python -c "from huggingface_hub import snapshot_download; snapshot_download('Kwa
 cd ..
 
 # ────────────────────────────────────────────────────────────
-# STEP 7 — SET UP ASSETS FOLDER
+# STEP 7 — SET UP ASSETS & OUTPUT FOLDERS
 # ────────────────────────────────────────────────────────────
 
-# Create folders
+# Ensure required directories exist
 mkdir assets
 mkdir outputs
 
-# Add these files manually to assets/:
-#   assets/my_portrait.jpg    ← your front facing photo
-#   assets/driver_video.mp4   ← your webcam talking video
+# Place your custom media files in assets/:
+#   assets/my_portrait.jpg    ← your front-facing photo
+#   assets/driver_video.mp4   ← your facial movement driver video
 
 # ────────────────────────────────────────────────────────────
 # STEP 8 — SET UP .env FILE
 # ────────────────────────────────────────────────────────────
 
-# Create a .env file in the root folder with this content:
-# (no quotes needed around values)
+# Create/verify .env in the project root directory with key=value pairs:
 
-FISH_API_KEY=your-fish-api-key
-FISH_MODEL_ID=your-fish-model-id
 OLLAMA_MODEL=llama3.1
 PORTRAIT_PATH=assets/my_portrait.jpg
 DRIVER_VIDEO=assets/driver_video.mp4
 
+# Optional: Fish Audio / OpenAI API credentials (if upgrading voice/brain)
+# FISH_API_KEY=your_fish_api_key
+# FISH_MODEL_ID=your_fish_model_id
+# OPENAI_API_KEY=your_openai_api_key
+
 # ────────────────────────────────────────────────────────────
-# STEP 9 — TEST EACH MODULE INDIVIDUALLY
+# STEP 9 — TEST INDIVIDUAL MODULES
 # ────────────────────────────────────────────────────────────
 
-# Test 1: Brain (Ollama must be running in background)
+# Test 1: Brain (Ollama service must be running: `ollama serve`)
 python modules/brain.py
 
-# Test 2: Voice
+# Test 2: Voice (Edge TTS — free, no API key required)
 python modules/voice.py
-# Check outputs/test_voice.mp3
+# Check output at outputs/test_voice.mp3
 
 # Test 3: Face animation
-cd liveportrait
-python inference.py --source ../assets/my_portrait.jpg --driving ../assets/driver_video.mp4 --output-dir ../outputs/
-cd ..
-# Check outputs/ for generated video
+python modules/face.py
+# Or run LivePortrait inference directly:
+python liveportrait/inference.py --source assets/my_portrait.jpg --driving assets/driver_video.mp4 --output-dir outputs/
 
 # ────────────────────────────────────────────────────────────
 # STEP 10 — RUN THE FULL AI TWIN
 # ────────────────────────────────────────────────────────────
 
-# Terminal 1 — make sure Ollama is running
+# Terminal 1 — Start Ollama server
 ollama serve
 
-# Terminal 2 — run the twin (text mode)
+# Terminal 2 — Run CLI mode
 python main.py
 
-# Terminal 2 — OR run with Gradio UI
+# Terminal 2 — Or run Web UI mode (Gradio)
 python ui.py
-# Opens browser at http://localhost:7860
+# Access dashboard at http://localhost:7860
 
 # ────────────────────────────────────────────────────────────
-# FOLDER STRUCTURE (final)
+# FOLDER STRUCTURE
 # ────────────────────────────────────────────────────────────
 
-# ai-twin/
-# ├── .env
-# ├── config.py
-# ├── main.py
-# ├── ui.py
-# ├── requirements.txt
+# Ai twin/
+# ├── .env                  ← Environment variables
+# ├── config.py             ← Config loader (reads .env)
+# ├── main.py               ← CLI runner / pipeline controller
+# ├── ui.py                 ← Gradio Web UI launcher
+# ├── requirements.txt      ← Core Python dependencies
 # ├── modules/
-# │   ├── brain.py          ← Ollama (llama3.1)
-# │   ├── voice.py          ← Edge TTS
-# │   └── face.py           ← LivePortrait
-# ├── liveportrait/         ← cloned repo
+# │   ├── brain.py          ← Ollama Llama 3.1 LLM integration
+# │   ├── voice.py          ← Edge TTS (en-IN-PrabhatNeural)
+# │   └── face.py           ← LivePortrait animation & audio stitching
+# ├── liveportrait/         ← LivePortrait model & inference scripts
 # ├── assets/
-# │   ├── my_portrait.jpg
-# │   └── driver_video.mp4
-# └── outputs/              ← all generated files saved here
+# │   ├── my_portrait.jpg   ← Target photo
+# │   └── driver_video.mp4  ← Driving video
+# └── outputs/              ← Generated audio & video files
 
 # ────────────────────────────────────────────────────────────
-# COMMON ERRORS & FIXES
+# COMMON TROUBLESHOOTING & FIXES
 # ────────────────────────────────────────────────────────────
 
-# ModuleNotFoundError: config
-#   → Run from project root, not from inside modules/
+# 1. ModuleNotFoundError: config
+#    → Always run python commands from the project root directory.
 
-# CUDA not available
-#   → Reinstall torch with correct CUDA version above
+# 2. SyntaxError in config.py / NameError: name 'llama3' is not defined
+#    → Ensure OLLAMA_MODEL default in config.py is a quoted string:
+#      OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "llama3.1")
 
-# ffmpeg not found
-#   → Add ffmpeg to system PATH and restart terminal
+# 3. UnicodeEncodeError ('charmap' codec can't encode character)
+#    → Fixed in modules/voice.py and modules/face.py by replacing non-ASCII symbols.
 
-# Ollama connection refused
-#   → Run: ollama serve (in a separate terminal)
+# 4. ffmpeg not found / FileNotFoundError
+#    → Install FFmpeg via WinGet: `winget install Gyan.FFmpeg`
+#      modules/face.py automatically searches WinGet installation paths.
 
-# LivePortrait frozen video
-#   → Convert driver video: ffmpeg -i driver_video.mp4 -c:v libx264 driver_fixed.mp4
+# 5. Ollama connection refused
+#    → Ensure `ollama serve` is running in a separate terminal.
 
 # ────────────────────────────────────────────────────────────
-# UPGRADE VOICE TO YOUR ACTUAL VOICE (later)
+# UPGRADE OPTIONS
 # ────────────────────────────────────────────────────────────
-
-# Option A: Fish Audio — add credits at fish.audio → billing
-# Option B: ElevenLabs — upgrade to starter plan for voice cloning
-# Option C: Coqui TTS — fully local, free, train on your voice
-#   pip install TTS
-#   tts --model_name tts_models/en/ljspeech/tacotron2-DDC --text "hello"
+# Option A: Fish Audio — Add FISH_API_KEY & FISH_MODEL_ID in .env
+# Option B: ElevenLabs — Use ElevenLabs API for custom voice clone
+# Option C: Local Coqui TTS — `pip install TTS`
